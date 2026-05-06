@@ -1,0 +1,2415 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CodeEasier — Visual Brain Simulator</title>
+<style>
+/* ===========================
+   CODEEASIER — STYLE ENGINE
+   Futuristic Neon UI
+=========================== */
+
+:root {
+  --bg: #060912;
+  --bg2: #0d1220;
+  --bg3: #141a2e;
+  --panel: #0f1528;
+  --panel2: #162040;
+  --border: #1e2d50;
+  --border-glow: #2a4080;
+  --neon: #00d4ff;
+  --neon2: #7c3aed;
+  --neon3: #10b981;
+  --neon4: #f59e0b;
+  --neon5: #ef4444;
+  --text: #c8d8f0;
+  --text2: #7a90b8;
+  --text3: #3a4a6a;
+  --accent: #00d4ff;
+  --glow: 0 0 20px rgba(0,212,255,0.4);
+  --glow2: 0 0 20px rgba(124,58,237,0.4);
+  --glow3: 0 0 20px rgba(16,185,129,0.4);
+  --font-display: 'Orbitron', monospace;
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-ui: 'Rajdhani', sans-serif;
+  --r: 8px;
+}
+
+[data-theme="light"] {
+  --bg: #e8eef8;
+  --bg2: #dce5f5;
+  --bg3: #d0daee;
+  --panel: #f0f4fc;
+  --panel2: #e4ecf8;
+  --border: #b8cae0;
+  --border-glow: #90b0d8;
+  --neon: #0077aa;
+  --neon2: #6020cc;
+  --neon3: #0a8a5a;
+  --neon4: #c07800;
+  --neon5: #cc2222;
+  --text: #1a2540;
+  --text2: #3a5080;
+  --text3: #8a9ab8;
+  --accent: #0077aa;
+  --glow: 0 0 15px rgba(0,119,170,0.3);
+  --glow2: 0 0 15px rgba(96,32,204,0.3);
+  --glow3: 0 0 15px rgba(10,138,90,0.3);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-ui);
+  background: var(--bg);
+  color: var(--text);
+  height: 100vh;
+  overflow: hidden;
+  transition: background 0.3s, color 0.3s;
+}
+
+/* ===== SPLASH ===== */
+#splash {
+  position: fixed; inset: 0; z-index: 9999;
+  background: #030508;
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column;
+}
+#splash-canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+}
+.splash-content {
+  position: relative; z-index: 1;
+  text-align: center;
+  animation: splashIn 0.8s ease forwards;
+}
+@keyframes splashIn {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.splash-logo {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 8vw, 7rem);
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  margin-bottom: 1.5rem;
+}
+.logo-c {
+  color: #00d4ff;
+  text-shadow: 0 0 30px #00d4ff, 0 0 60px #00d4ff80;
+}
+.logo-e {
+  color: #7c3aed;
+  text-shadow: 0 0 30px #7c3aed, 0 0 60px #7c3aed80;
+}
+.splash-tagline {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  color: #7a90b8;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+.splash-sub {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: #3a4a6a;
+  margin-bottom: 2.5rem;
+}
+.splash-loader { width: 300px; margin: 0 auto; }
+.loader-bar {
+  width: 100%; height: 3px;
+  background: #0d1220;
+  border-radius: 2px;
+  overflow: hidden;
+  margin-bottom: 0.75rem;
+}
+.loader-fill {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, #00d4ff, #7c3aed);
+  box-shadow: 0 0 10px #00d4ff;
+  border-radius: 2px;
+  transition: width 0.3s ease;
+}
+.loader-text {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: #3a4a6a;
+  letter-spacing: 0.15em;
+}
+
+/* ===== APP SHELL ===== */
+#app { display: flex; flex-direction: column; height: 100vh; }
+#app.hidden { display: none; }
+
+/* ===== HEADER ===== */
+.app-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0.5rem 1.2rem;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  height: 52px;
+}
+.header-logo {
+  display: flex; align-items: center; gap: 0.4rem;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.logo-icon { color: var(--neon); font-size: 1.3rem; }
+.header-controls { display: flex; align-items: center; gap: 0.75rem; }
+
+.difficulty-selector {
+  display: flex; gap: 2px;
+  background: var(--bg3);
+  border-radius: var(--r);
+  padding: 2px;
+}
+.diff-btn {
+  padding: 0.3rem 0.8rem;
+  border: none; background: transparent;
+  color: var(--text2); cursor: pointer;
+  border-radius: calc(var(--r) - 2px);
+  font-family: var(--font-ui);
+  font-weight: 600; font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  transition: all 0.2s;
+}
+.diff-btn.active {
+  background: var(--neon);
+  color: #000;
+  box-shadow: var(--glow);
+}
+
+.icon-btn {
+  width: 34px; height: 34px;
+  border: 1px solid var(--border);
+  background: var(--bg3); color: var(--neon);
+  border-radius: 50%; cursor: pointer;
+  font-size: 1rem; display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+}
+.icon-btn:hover { border-color: var(--neon); box-shadow: var(--glow); }
+
+/* ===== LAYOUT ===== */
+.app-layout {
+  display: grid;
+  grid-template-columns: 340px 1fr 300px;
+  gap: 0;
+  flex: 1;
+  overflow: hidden;
+  min-height: 0;
+}
+
+.panel {
+  display: flex; flex-direction: column;
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+  overflow: hidden;
+  min-height: 0;
+}
+.panel-info {
+  border-right: none;
+  overflow-y: auto;
+  gap: 0;
+}
+.panel-info::-webkit-scrollbar { width: 4px; }
+.panel-info::-webkit-scrollbar-track { background: var(--bg); }
+.panel-info::-webkit-scrollbar-thumb { background: var(--border-glow); border-radius: 2px; }
+
+.panel-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0.6rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.panel-title {
+  font-family: var(--font-display);
+  font-size: 0.7rem; letter-spacing: 0.15em;
+  color: var(--neon); text-transform: uppercase;
+}
+
+#lang-select {
+  background: var(--bg3); color: var(--text2);
+  border: 1px solid var(--border); border-radius: 4px;
+  padding: 0.2rem 0.4rem; font-size: 0.75rem;
+  font-family: var(--font-mono); cursor: pointer;
+}
+
+/* ===== EDITOR ===== */
+.editor-wrapper {
+  display: flex; flex: 1; min-height: 0; position: relative;
+  background: var(--bg);
+}
+.line-numbers {
+  width: 36px; flex-shrink: 0;
+  padding: 0.5rem 0;
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text3);
+  text-align: right;
+  line-height: 1.6;
+  overflow: hidden;
+  user-select: none;
+}
+.line-numbers span {
+  display: block; padding-right: 6px;
+}
+.line-numbers .highlighted { color: var(--neon); }
+
+#code-editor {
+  flex: 1; padding: 0.5rem 0.75rem;
+  background: transparent; color: var(--text);
+  border: none; outline: none; resize: none;
+  font-family: var(--font-mono);
+  font-size: 0.82rem; line-height: 1.6;
+  caret-color: var(--neon);
+  tab-size: 2;
+  overflow-y: auto;
+}
+#code-editor::-webkit-scrollbar { width: 4px; }
+#code-editor::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+/* ===== EXAMPLES BAR ===== */
+.examples-bar {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 4px;
+  padding: 0.5rem 0.75rem;
+  border-top: 1px solid var(--border);
+  background: var(--bg2);
+  flex-shrink: 0;
+}
+.ex-label-bar {
+  font-size: 0.7rem; color: var(--text3);
+  font-family: var(--font-mono);
+  margin-right: 4px;
+}
+.example-btn {
+  padding: 0.2rem 0.55rem;
+  background: var(--bg3); color: var(--text2);
+  border: 1px solid var(--border); border-radius: 4px;
+  font-family: var(--font-mono); font-size: 0.7rem;
+  cursor: pointer; transition: all 0.2s;
+}
+.example-btn:hover {
+  border-color: var(--neon); color: var(--neon);
+  box-shadow: var(--glow);
+}
+
+/* ===== PLAYBACK ===== */
+.playback-controls {
+  display: flex; align-items: center; gap: 0.4rem;
+  padding: 0.6rem 0.75rem;
+  border-top: 1px solid var(--border);
+  background: var(--bg2);
+  flex-shrink: 0;
+}
+.ctrl-btn {
+  width: 36px; height: 36px;
+  border: 1px solid var(--border);
+  background: var(--bg3); color: var(--text);
+  border-radius: 6px; cursor: pointer; font-size: 1rem;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+}
+.ctrl-btn:hover { border-color: var(--neon); color: var(--neon); box-shadow: var(--glow); }
+.ctrl-btn.primary { background: var(--neon); color: #000; border-color: var(--neon); font-weight: 700; }
+.ctrl-btn.primary:hover { box-shadow: var(--glow); transform: scale(1.05); }
+.ctrl-btn.accent { color: var(--neon4); border-color: var(--neon4); }
+.ctrl-btn.accent:hover { box-shadow: 0 0 15px rgba(245,158,11,0.4); }
+.ctrl-btn.playing { background: var(--neon5); border-color: var(--neon5); color: #fff; }
+
+.speed-control {
+  display: flex; align-items: center; gap: 0.4rem;
+  margin-left: auto;
+  font-size: 0.72rem; color: var(--text2);
+}
+#speed-slider { width: 70px; accent-color: var(--neon); cursor: pointer; }
+#speed-label { color: var(--neon); font-family: var(--font-mono); min-width: 22px; }
+
+/* ===== PREDICT PANEL ===== */
+.predict-panel {
+  padding: 0.75rem;
+  border-top: 1px solid var(--border);
+  background: var(--bg2);
+  flex-shrink: 0;
+}
+.predict-title {
+  font-family: var(--font-display);
+  font-size: 0.7rem; color: var(--neon4);
+  letter-spacing: 0.1em; margin-bottom: 0.5rem;
+}
+.predict-question {
+  font-size: 0.82rem; color: var(--text); margin-bottom: 0.5rem;
+  font-family: var(--font-mono);
+}
+.predict-options { display: flex; flex-direction: column; gap: 0.3rem; }
+.predict-opt {
+  padding: 0.3rem 0.6rem;
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 4px; cursor: pointer; font-size: 0.78rem;
+  font-family: var(--font-mono); color: var(--text2);
+  transition: all 0.15s; text-align: left;
+}
+.predict-opt:hover { border-color: var(--neon); color: var(--neon); }
+.predict-opt.correct { border-color: var(--neon3); color: var(--neon3); background: rgba(16,185,129,0.1); }
+.predict-opt.wrong { border-color: var(--neon5); color: var(--neon5); background: rgba(239,68,68,0.1); }
+.predict-feedback {
+  margin-top: 0.4rem; padding: 0.3rem 0.6rem;
+  border-radius: 4px; font-size: 0.78rem;
+  font-family: var(--font-mono);
+}
+.predict-feedback.correct { background: rgba(16,185,129,0.15); color: var(--neon3); }
+.predict-feedback.wrong { background: rgba(239,68,68,0.15); color: var(--neon5); }
+
+/* ===== BRAIN CANVAS ===== */
+.panel-brain { position: relative; background: var(--bg); }
+#brain-canvas { flex: 1; width: 100%; min-height: 0; }
+.brain-tabs { display: flex; gap: 2px; }
+.view-btn {
+  padding: 0.2rem 0.6rem;
+  background: var(--bg3); color: var(--text2);
+  border: 1px solid var(--border); border-radius: 4px;
+  font-size: 0.72rem; cursor: pointer;
+  font-family: var(--font-mono); transition: all 0.2s;
+}
+.view-btn.active { background: var(--neon); color: #000; border-color: var(--neon); }
+.brain-hud {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  display: flex; gap: 1rem; padding: 0.5rem 0.75rem;
+  background: linear-gradient(transparent, var(--bg));
+  font-size: 0.72rem; font-family: var(--font-mono);
+  color: var(--text3); pointer-events: none;
+}
+.hud-item span { color: var(--neon); }
+
+/* ===== INFO CARDS ===== */
+.info-card {
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.card-header {
+  padding: 0.5rem 0.75rem;
+  font-family: var(--font-display);
+  font-size: 0.65rem; letter-spacing: 0.12em;
+  color: var(--neon2); text-transform: uppercase;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+
+/* Story */
+.story-text {
+  padding: 0.6rem 0.75rem;
+  font-size: 0.82rem; line-height: 1.6;
+  color: var(--text); font-family: var(--font-mono);
+  min-height: 60px;
+}
+.story-text p { margin-bottom: 0.3rem; }
+.story-new { animation: fadeSlide 0.4s ease; }
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateX(-8px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* Explain */
+#explain-content { padding: 0.5rem 0.75rem; }
+.explain-row {
+  display: flex; gap: 0.5rem; margin-bottom: 0.35rem; align-items: flex-start;
+}
+.ex-tag {
+  font-family: var(--font-display);
+  font-size: 0.55rem; letter-spacing: 0.12em;
+  padding: 0.15rem 0.35rem;
+  border-radius: 3px; flex-shrink: 0; margin-top: 2px;
+}
+.explain-row:nth-child(1) .ex-tag { background: rgba(0,212,255,0.15); color: var(--neon); }
+.explain-row:nth-child(2) .ex-tag { background: rgba(124,58,237,0.15); color: var(--neon2); }
+.explain-row:nth-child(3) .ex-tag { background: rgba(16,185,129,0.15); color: var(--neon3); }
+.explain-row:nth-child(4) .ex-tag { background: rgba(245,158,11,0.15); color: var(--neon4); }
+.tip-tag { background: rgba(16,185,129,0.15) !important; color: var(--neon3) !important; }
+.warn-tag { background: rgba(239,68,68,0.15) !important; color: var(--neon5) !important; }
+.ex-val {
+  font-size: 0.78rem; color: var(--text); font-family: var(--font-mono); line-height: 1.5;
+  transition: color 0.3s;
+}
+.ex-val.changed { color: var(--neon); animation: pulse 0.4s ease; }
+@keyframes pulse { from { opacity: 0.3; } to { opacity: 1; } }
+
+/* Variables */
+.vars-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 0.4rem; padding: 0.6rem 0.75rem;
+}
+.var-card {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 6px; padding: 0.4rem 0.5rem;
+  transition: all 0.3s;
+}
+.var-card.new-var { border-color: var(--neon3); box-shadow: var(--glow3); animation: varPop 0.4s ease; }
+.var-card.changed-var { border-color: var(--neon); box-shadow: var(--glow); animation: varPop 0.4s ease; }
+@keyframes varPop {
+  0% { transform: scale(0.9); opacity: 0.5; }
+  60% { transform: scale(1.05); }
+  100% { transform: scale(1); opacity: 1; }
+}
+.var-name {
+  font-family: var(--font-mono); font-size: 0.68rem;
+  color: var(--neon2); margin-bottom: 0.15rem;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.var-value {
+  font-family: var(--font-mono); font-size: 0.82rem;
+  color: var(--neon); font-weight: 600;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.var-type { font-size: 0.6rem; color: var(--text3); }
+
+/* Stack */
+.stack-display { padding: 0.5rem 0.75rem; }
+.stack-frame {
+  display: flex; align-items: center; gap: 0.5rem;
+  padding: 0.35rem 0.5rem;
+  background: var(--bg3); border: 1px solid var(--border);
+  border-left: 3px solid var(--neon2);
+  border-radius: 4px; margin-bottom: 0.3rem;
+  font-family: var(--font-mono); font-size: 0.78rem;
+  animation: slideIn 0.3s ease;
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.stack-frame .fn-name { color: var(--neon); }
+.stack-frame .fn-line { color: var(--text3); font-size: 0.68rem; margin-left: auto; }
+.stack-frame.top { border-left-color: var(--neon); }
+
+/* Output */
+.output-log {
+  padding: 0.5rem 0.75rem;
+  font-family: var(--font-mono); font-size: 0.78rem;
+  max-height: 120px; overflow-y: auto;
+}
+.output-log::-webkit-scrollbar { width: 3px; }
+.output-log::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+.output-line {
+  display: block; color: var(--neon3);
+  padding: 0.1rem 0;
+  border-bottom: 1px solid var(--border);
+  animation: fadeIn 0.3s ease;
+}
+.output-line:last-child { border-bottom: none; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.clear-btn {
+  background: none; border: 1px solid var(--border);
+  color: var(--text3); cursor: pointer; padding: 0.1rem 0.4rem;
+  border-radius: 3px; font-size: 0.65rem; transition: all 0.2s;
+}
+.clear-btn:hover { border-color: var(--neon5); color: var(--neon5); }
+
+/* Debug */
+#debug-content { padding: 0.5rem 0.75rem; }
+.debug-item {
+  padding: 0.35rem 0.5rem;
+  border-radius: 4px; margin-bottom: 0.3rem;
+  font-family: var(--font-mono); font-size: 0.75rem;
+}
+.debug-item.warn { background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.3); color: var(--neon4); }
+.debug-item.error { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: var(--neon5); }
+.debug-item.info { background: rgba(0,212,255,0.1); border: 1px solid rgba(0,212,255,0.3); color: var(--neon); }
+
+/* ===== TRACE PANEL ===== */
+.trace-panel {
+  flex-shrink: 0; height: 120px;
+  background: var(--panel);
+  border-top: 1px solid var(--border);
+  display: flex; flex-direction: column;
+}
+.trace-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0.4rem 1rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg2); flex-shrink: 0;
+}
+.trace-title {
+  font-family: var(--font-display);
+  font-size: 0.65rem; letter-spacing: 0.15em; color: var(--neon);
+}
+.trace-tabs { display: flex; gap: 2px; }
+.trace-tab {
+  padding: 0.15rem 0.5rem;
+  background: var(--bg3); color: var(--text2);
+  border: 1px solid var(--border); border-radius: 3px;
+  font-size: 0.7rem; cursor: pointer; transition: all 0.2s;
+}
+.trace-tab.active { background: var(--neon2); color: #fff; border-color: var(--neon2); }
+.trace-body {
+  display: flex; align-items: flex-start; gap: 0.4rem;
+  padding: 0.5rem 1rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  flex: 1;
+}
+.trace-body::-webkit-scrollbar { height: 4px; }
+.trace-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.trace-step {
+  flex-shrink: 0;
+  padding: 0.3rem 0.6rem;
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 5px; cursor: pointer;
+  font-family: var(--font-mono); font-size: 0.68rem;
+  color: var(--text2); transition: all 0.2s;
+  min-width: 80px;
+}
+.trace-step:hover { border-color: var(--neon); color: var(--neon); }
+.trace-step.active { border-color: var(--neon); background: rgba(0,212,255,0.1); color: var(--neon); }
+.trace-step .ts-num { color: var(--text3); font-size: 0.62rem; display: block; }
+.trace-step .ts-type { color: var(--neon2); font-size: 0.62rem; }
+.trace-step .ts-line { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100px; }
+
+/* ===== UTILITIES ===== */
+.hidden { display: none !important; }
+.idle-msg { color: var(--text3); font-family: var(--font-mono); font-size: 0.75rem; text-align: center; padding: 0.5rem 0; }
+
+/* ===== LINE HIGHLIGHT ===== */
+.line-highlight-overlay {
+  position: absolute; left: 36px; right: 0;
+  height: 1.6em;
+  background: rgba(0,212,255,0.07);
+  border-left: 2px solid var(--neon);
+  pointer-events: none;
+  transition: top 0.2s ease;
+  box-shadow: inset 0 0 20px rgba(0,212,255,0.05);
+}
+
+/* ===== TOOLTIP ===== */
+.tooltip {
+  position: fixed; z-index: 9000;
+  background: var(--panel2); border: 1px solid var(--border-glow);
+  color: var(--text); padding: 0.4rem 0.7rem;
+  border-radius: 5px; font-size: 0.75rem;
+  font-family: var(--font-mono);
+  pointer-events: none; max-width: 220px;
+  box-shadow: var(--glow);
+}
+
+/* ===== SCROLLBAR GLOBAL ===== */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1100px) {
+  .app-layout { grid-template-columns: 300px 1fr 260px; }
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes glowPulse {
+  0%, 100% { box-shadow: 0 0 8px var(--neon); }
+  50% { box-shadow: 0 0 24px var(--neon), 0 0 40px var(--neon); }
+}
+.glow-pulse { animation: glowPulse 1.5s ease infinite; }
+
+/* ===== FLOW VIEW ===== */
+.flow-node {
+  position: absolute;
+  padding: 0.4rem 0.8rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+.flow-node.active { border-color: var(--neon); box-shadow: var(--glow); }
+
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=JetBrains+Mono:wght@300;400;600&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div id="splash">
+  <canvas id="splash-canvas"></canvas>
+  <div class="splash-content">
+    <div class="splash-logo">
+      <span class="logo-c">CODE</span><span class="logo-e">EASIER</span>
+    </div>
+    <div class="splash-tagline">Visual Brain Simulator for Programming</div>
+    <div class="splash-sub">See how code thinks. Step by step.</div>
+    <div class="splash-loader">
+      <div class="loader-bar"><div class="loader-fill" id="loader-fill"></div></div>
+      <div class="loader-text" id="loader-text">Initializing Neural Engine...</div>
+    </div>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <header class="app-header">
+    <div class="header-logo">
+      <span class="logo-icon">⬡</span>
+      <span class="logo-c">CODE</span><span class="logo-e">EASIER</span>
+    </div>
+    <div class="header-controls">
+      <div class="difficulty-selector">
+        <button class="diff-btn active" data-level="beginner">Beginner</button>
+        <button class="diff-btn" data-level="intermediate">Mid</button>
+        <button class="diff-btn" data-level="pro">Pro</button>
+      </div>
+      <button class="icon-btn" id="theme-toggle" title="Toggle Theme">◑</button>
+      <button class="icon-btn sound-on" id="sound-toggle" title="Toggle Sound">♪</button>
+    </div>
+  </header>
+
+  <main class="app-layout">
+
+    <section class="panel panel-editor">
+      <div class="panel-header">
+        <span class="panel-title">⌨ Code Editor</span>
+        <select id="lang-select">
+          <option value="javascript">JavaScript</option>
+          <option value="python">Python</option>
+        </select>
+      </div>
+      <div class="editor-wrapper">
+        <div class="line-numbers" id="line-numbers"></div>
+        <textarea id="code-editor" spellcheck="false"></textarea>
+      </div>
+      <div class="examples-bar">
+        <span class="ex-label-bar">Examples:</span>
+        <button class="example-btn" data-example="loop">For Loop</button>
+        <button class="example-btn" data-example="fibonacci">Fibonacci</button>
+        <button class="example-btn" data-example="factorial">Factorial</button>
+        <button class="example-btn" data-example="bubble">Bubble Sort</button>
+        <button class="example-btn" data-example="search">Binary Search</button>
+      </div>
+      <div class="playback-controls">
+        <button class="ctrl-btn" id="btn-reset" title="Reset">⟳</button>
+        <button class="ctrl-btn" id="btn-step-back" title="Step Back">⏮</button>
+        <button class="ctrl-btn primary" id="btn-play" title="Play/Pause">▶</button>
+        <button class="ctrl-btn" id="btn-step" title="Step Forward">⏭</button>
+        <button class="ctrl-btn accent" id="btn-run-full" title="Run to End">⚡</button>
+        <div class="speed-control">
+          <label>Speed</label>
+          <input type="range" id="speed-slider" min="1" max="10" value="4">
+          <span id="speed-label">4x</span>
+        </div>
+      </div>
+      <div class="predict-panel hidden" id="predict-panel">
+        <div class="predict-title">🧠 Predict Next Step</div>
+        <div class="predict-question" id="predict-question"></div>
+        <div class="predict-options" id="predict-options"></div>
+        <div class="predict-feedback hidden" id="predict-feedback"></div>
+      </div>
+    </section>
+
+    <section class="panel panel-brain">
+      <div class="panel-header">
+        <span class="panel-title">🧠 Brain View</span>
+        <div class="brain-tabs">
+          <button class="view-btn active" data-view="brain">Neurons</button>
+          <button class="view-btn" data-view="stack">Call Stack</button>
+          <button class="view-btn" data-view="flow">Flow</button>
+        </div>
+      </div>
+      <canvas id="brain-canvas"></canvas>
+      <div class="brain-hud" id="brain-hud">
+        <div class="hud-item">Step <span id="hud-step">0</span></div>
+        <div class="hud-item">Line <span id="hud-line">—</span></div>
+        <div class="hud-item">Type <span id="hud-type">—</span></div>
+      </div>
+    </section>
+
+    <section class="panel panel-info">
+      <div class="info-card story-card">
+        <div class="card-header">📖 Story Mode</div>
+        <div class="story-text" id="story-text">
+          <p class="idle-msg">Load code and press ▶ Play<br>to watch the story unfold...</p>
+        </div>
+      </div>
+
+      <div class="info-card explain-card">
+        <div class="card-header">💡 Thinking Layer</div>
+        <div id="explain-content">
+          <div class="explain-row"><span class="ex-tag">WHAT</span><span class="ex-val" id="ex-what">—</span></div>
+          <div class="explain-row"><span class="ex-tag">WHY</span><span class="ex-val" id="ex-why">—</span></div>
+          <div class="explain-row"><span class="ex-tag">CHANGE</span><span class="ex-val" id="ex-change">—</span></div>
+          <div class="explain-row"><span class="ex-tag">ANALOGY</span><span class="ex-val" id="ex-analogy">—</span></div>
+          <div class="explain-row beginner-row hidden" id="tip-row"><span class="ex-tag tip-tag">TIP</span><span class="ex-val" id="ex-tip">—</span></div>
+          <div class="explain-row warn-row hidden" id="warn-row"><span class="ex-tag warn-tag">WARN</span><span class="ex-val" id="ex-warn">—</span></div>
+        </div>
+      </div>
+
+      <div class="info-card vars-card">
+        <div class="card-header">📦 Variables</div>
+        <div class="vars-grid" id="vars-grid"><p class="idle-msg">No variables yet</p></div>
+      </div>
+
+      <div class="info-card stack-card">
+        <div class="card-header">📚 Call Stack</div>
+        <div class="stack-display" id="stack-display"><p class="idle-msg">Empty</p></div>
+      </div>
+
+      <div class="info-card output-card">
+        <div class="card-header">🖥 Output <button class="clear-btn" id="clear-output">✕ Clear</button></div>
+        <div class="output-log" id="output-log"><p class="idle-msg">No output yet</p></div>
+      </div>
+
+      <div class="info-card debug-card hidden" id="debug-card">
+        <div class="card-header">🐛 Debug Engine</div>
+        <div id="debug-content"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="trace-panel">
+    <div class="trace-header">
+      <span class="trace-title">⚡ Execution Trace</span>
+      <div class="trace-tabs">
+        <button class="trace-tab active" data-tab="trace">Steps</button>
+        <button class="trace-tab" data-tab="quiz">Quiz Mode</button>
+      </div>
+    </div>
+    <div class="trace-body" id="trace-body"></div>
+  </div>
+</div>
+
+<div class="tooltip hidden" id="tooltip"></div>
+
+<script>
+/* ============================================================
+   CODEEASIER — Visual Brain Simulator
+   Unified Script: Learning Engine + Execution Engine +
+   Brain Simulator + UI Controller
+============================================================ */
+
+'use strict';
+
+// ─────────────────────────────────────────────
+// GLOBALS
+// ─────────────────────────────────────────────
+let difficultyLevel = 'beginner';
+let currentView = 'brain';
+let soundEnabled = true;
+let isPlaying = false;
+let playInterval = null;
+let steps = [];
+let stepIndex = -1;
+let prevVars = {};
+let currentVars = {};
+let callStack = [];
+let outputLog = [];
+let traceLog = [];
+let quizMode = false;
+let awaitingQuiz = false;
+let quizScore = { correct: 0, total: 0 };
+let brainNodes = [];
+let brainArrows = [];
+let brainAnimQueue = [];
+let brainAnimFrame = null;
+let currentHighlightLine = -1;
+let lineHighlightEl = null;
+
+// ─────────────────────────────────────────────
+// CODE EXAMPLES
+// ─────────────────────────────────────────────
+const EXAMPLES = {
+  loop: `// Classic for loop
+let sum = 0;
+let numbers = [1, 2, 3, 4, 5];
+
+for (let i = 0; i < numbers.length; i++) {
+  sum = sum + numbers[i];
+  console.log("Adding: " + numbers[i] + ", Sum so far: " + sum);
+}
+
+console.log("Final sum: " + sum);`,
+
+  fibonacci: `// Fibonacci sequence
+function fibonacci(n) {
+  if (n <= 1) return n;
+  return fibonacci(n - 1) + fibonacci(n - 2);
+}
+
+let result = fibonacci(6);
+console.log("Fibonacci(6) = " + result);`,
+
+  factorial: `// Factorial with recursion
+function factorial(n) {
+  if (n === 0) return 1;
+  let result = n * factorial(n - 1);
+  return result;
+}
+
+let answer = factorial(5);
+console.log("5! = " + answer);`,
+
+  bubble: `// Bubble Sort
+let arr = [64, 34, 25, 12, 22, 11, 90];
+let n = arr.length;
+
+for (let i = 0; i < n - 1; i++) {
+  for (let j = 0; j < n - i - 1; j++) {
+    if (arr[j] > arr[j + 1]) {
+      let temp = arr[j];
+      arr[j] = arr[j + 1];
+      arr[j + 1] = temp;
+    }
+  }
+}
+console.log("Sorted: " + arr.join(", "));`,
+
+  search: `// Binary Search
+function binarySearch(arr, target) {
+  let left = 0;
+  let right = arr.length - 1;
+  
+  while (left <= right) {
+    let mid = Math.floor((left + right) / 2);
+    if (arr[mid] === target) return mid;
+    if (arr[mid] < target) left = mid + 1;
+    else right = mid - 1;
+  }
+  return -1;
+}
+
+let nums = [1, 3, 5, 7, 9, 11, 13, 15];
+let idx = binarySearch(nums, 7);
+console.log("Found at index: " + idx);`
+};
+
+// ─────────────────────────────────────────────
+// LEARNING ENGINE — Explanation Generator
+// ─────────────────────────────────────────────
+class LearningEngine {
+  static detectLineType(line) {
+    line = line.trim();
+    if (!line || line.startsWith('//') || line.startsWith('#')) return 'comment';
+    if (/^(function\s|const\s+\w+\s*=\s*function|\w+\s*=\s*function|\(\s*\)\s*=>)/.test(line)) return 'function_def';
+    if (/^(if|else if|else)\s*[({]?/.test(line)) return 'condition';
+    if (/^(for|while|do)\s*[({]?/.test(line)) return 'loop';
+    if (/^return\s/.test(line)) return 'return';
+    if (/console\.(log|warn|error|info)/.test(line)) return 'print';
+    if (/^(let|var|const)\s+\w+/.test(line) || /\w+\s*[+\-*/%]?=/.test(line)) return 'assignment';
+    if (/\w+\s*\(/.test(line)) return 'function_call';
+    return 'expression';
+  }
+
+  static generateExplanation(step, prevVarsSnap, currVarsSnap, difficulty) {
+    const { line, type, lineNum, iteration, fnName } = step;
+    const lineTrim = (line || '').trim();
+
+    let what = '', why = '', change = '', realLife = '', tip = '', warning = '';
+
+    // Detect changed variables
+    const changed = [];
+    const added = [];
+    for (const key in currVarsSnap) {
+      if (!(key in prevVarsSnap)) {
+        added.push({ name: key, val: currVarsSnap[key] });
+      } else if (JSON.stringify(prevVarsSnap[key]) !== JSON.stringify(currVarsSnap[key])) {
+        changed.push({ name: key, from: prevVarsSnap[key], to: currVarsSnap[key] });
+      }
+    }
+
+    switch (type) {
+      case 'assignment':
+        if (added.length) {
+          const v = added[0];
+          what = `New variable "${v.name}" created = ${JSON.stringify(v.val)}`;
+          why = 'Declaring storage in memory';
+          change = `${v.name} → ${JSON.stringify(v.val)}`;
+          realLife = '📦 Like labeling a new box and putting something inside';
+          tip = 'Variables are containers. Give them meaningful names!';
+        } else if (changed.length) {
+          const v = changed[0];
+          what = `"${v.name}" updated from ${JSON.stringify(v.from)} → ${JSON.stringify(v.to)}`;
+          why = 'Assignment operation changes stored value';
+          change = `${v.name}: ${JSON.stringify(v.from)} ⟶ ${JSON.stringify(v.to)}`;
+          realLife = '📝 Like erasing what\'s in a box and writing a new value';
+          tip = 'The old value is gone! Only new value remains.';
+        } else {
+          what = `Assignment: ${lineTrim}`;
+          why = 'Storing a value in memory';
+          change = 'Variable state updated';
+          realLife = '📦 Like storing something in a labeled container';
+        }
+        break;
+
+      case 'loop':
+        what = `Loop block: ${lineTrim}`;
+        why = iteration !== undefined ? `Iteration #${iteration} — condition still true` : 'Checking loop condition';
+        change = iteration !== undefined ? `Loop count: ${iteration}` : 'Entering loop';
+        realLife = '🔄 Like doing pushups — repeat until the condition fails';
+        tip = 'Loops run as long as their condition is true. Always ensure loops can end!';
+        warning = 'Make sure loop has an exit condition to avoid infinite loops';
+        break;
+
+      case 'condition':
+        const condResult = lineTrim.includes('if') ? 'Evaluating condition...' : 'Taking else branch';
+        what = `Decision point: ${lineTrim}`;
+        why = `Choosing execution path`;
+        change = condResult;
+        realLife = '🔀 Like standing at a crossroads — going left or right based on a rule';
+        tip = 'Conditions return true or false — that\'s it!';
+        break;
+
+      case 'function_def':
+        what = `Function defined: ${lineTrim}`;
+        why = 'Creating reusable code block';
+        change = 'Function added to memory (not called yet)';
+        realLife = '📋 Like writing a recipe — it\'s not cooked yet, just written down';
+        tip = 'Defining ≠ calling. The code doesn\'t run until you call it!';
+        break;
+
+      case 'function_call':
+        const fn = lineTrim.match(/(\w+)\s*\(/)?.[1] || 'function';
+        what = `Calling function: ${fn}()`;
+        why = 'Executing a reusable block of code';
+        change = `Stack frame for ${fn} pushed`;
+        realLife = '📞 Like calling a helper — they do their job and come back';
+        tip = 'Functions pause current code, execute, then return!';
+        break;
+
+      case 'return':
+        what = `Returning value: ${lineTrim.replace('return', '').trim()}`;
+        why = 'Function is done — sending result back';
+        change = 'Stack frame popped, value returned';
+        realLife = '🏁 Like finishing a task and handing the result back to your boss';
+        tip = 'After return, execution continues where the function was called from';
+        break;
+
+      case 'print':
+        const printVal = lineTrim.match(/console\.\w+\((.+)\)/)?.[1] || '';
+        what = `Outputting to console: ${printVal}`;
+        why = 'Printing a value for us to see';
+        change = `New output line added`;
+        realLife = '🖨 Like printing a message on paper to read';
+        break;
+
+      default:
+        what = lineTrim;
+        why = 'Executing expression';
+        change = changed.length ? changed.map(c => `${c.name}: ${JSON.stringify(c.from)} → ${JSON.stringify(c.to)}`).join(', ') : 'No state change';
+        realLife = '⚙️ Computation happening inside the machine';
+    }
+
+    // Pro mode: trim down
+    if (difficulty === 'pro') {
+      tip = '';
+      realLife = '';
+      if (warning) what += ` ⚠️`;
+    }
+    if (difficulty === 'intermediate') {
+      tip = '';
+    }
+
+    return { what, why, change, realLife, tip, warning, type, line: lineTrim, changed, added };
+  }
+
+  static generateStory(step, iteration) {
+    const { type, line } = step;
+    const stories = {
+      loop: [
+        '🔄 You enter a loop. Like Groundhog Day, you\'ll do this again...',
+        `🔄 Round ${iteration || ''} begins. The machine circles back...`,
+        '🔄 Still looping. The condition keeps you trapped in this cycle.',
+        '🔄 The loop continues its relentless march forward.',
+      ],
+      condition: [
+        '🔀 A fork in the road. The machine asks: which path to take?',
+        '🔀 Decision time! True goes left, false goes right.',
+        '🔀 The program pauses to evaluate. Logic rules here.',
+      ],
+      assignment: [
+        '📦 A new box is labeled and filled with data.',
+        '✏️ Memory is overwritten. The old value vanishes.',
+        '💾 The machine saves this moment in RAM.',
+      ],
+      function_call: [
+        '📞 A function is summoned. The machine dives into a new world.',
+        '🚀 Execution jumps! A helper is called to do its work.',
+        '🎯 Function invoked. Control handed to another block.',
+      ],
+      return: [
+        '🏁 The function completes its mission. Returning home...',
+        '↩️ A value is sent back. The caller wakes up.',
+        '🎁 Here\'s the result. Function\'s work is done.',
+      ],
+      print: [
+        '🖨️ The program speaks! A message appears in the console.',
+        '💬 Output generated. The machine tells you something.',
+        '📢 Console log fires. Information surfaces to the surface.',
+      ],
+      function_def: [
+        '📋 A function is born. Written but not yet called.',
+        '🗂️ New capability added to memory. Ready when needed.',
+      ],
+    };
+    const pool = stories[type] || ['⚙️ The machine crunches. Another step taken.'];
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+}
+
+// ─────────────────────────────────────────────
+// EXECUTION ENGINE — JS Interpreter (Simulated)
+// ─────────────────────────────────────────────
+class ExecutionEngine {
+  constructor() {
+    this.steps = [];
+    this.errors = [];
+    this.warnings = [];
+  }
+
+  parse(code, lang) {
+    this.steps = [];
+    this.errors = [];
+    this.warnings = [];
+
+    try {
+      if (lang === 'python') {
+        return this.simulatePython(code);
+      }
+      return this.simulateJS(code);
+    } catch (e) {
+      this.errors.push({ type: 'error', msg: e.message });
+      return [];
+    }
+  }
+
+  simulateJS(code) {
+    // Use actual JS execution in a sandboxed way via Function constructor
+    const stepsList = [];
+    const varHistory = [{}];
+    const output = [];
+    const stackFrames = [];
+    let iterCounts = {};
+
+    // Inject step recorder into code
+    const lines = code.split('\n');
+
+    // We'll do a simplified line-by-line trace using a custom interpreter
+    // For complex cases, we use heuristic parsing
+    const steps = this.buildStepTrace(code, lines);
+    return steps;
+  }
+
+  buildStepTrace(code, lines) {
+    const steps = [];
+    let vars = {};
+    let stack = ['global'];
+    let output = [];
+    let loopCounters = {};
+    let stepCount = 0;
+
+    // Actually run code and capture console.log
+    const capturedOutput = [];
+    const mockConsole = { log: (...args) => capturedOutput.push(args.map(a => String(a)).join(' ')) };
+
+    // Try real execution
+    let execVars = {};
+    try {
+      const fn = new Function('console', '__record__', code);
+      const records = [];
+      fn(mockConsole, (data) => records.push(data));
+    } catch(e) { /* ignore */ }
+
+    // Build simulated steps by analyzing code structure
+    const parsed = this.parseCodeToSteps(code, lines, capturedOutput);
+    return parsed;
+  }
+
+  parseCodeToSteps(code, lines, capturedOutput) {
+    const steps = [];
+    let varState = {};
+    let stack = ['global'];
+    let outputIndex = 0;
+    let loopIterations = {};
+    let fnDefs = {};
+
+    // Find function definitions
+    lines.forEach((line, i) => {
+      const fnMatch = line.match(/^function\s+(\w+)\s*\(([^)]*)\)/);
+      if (fnMatch) fnDefs[fnMatch[1]] = { startLine: i, params: fnMatch[2].split(',').map(p => p.trim()) };
+    });
+
+    // Execute the code for real to get actual values
+    const realVarSnapshots = this.executeForReal(code, capturedOutput);
+    return this.buildStepsFromReal(lines, realVarSnapshots, capturedOutput, fnDefs, stack);
+  }
+
+  executeForReal(code, capturedOutput) {
+    const snapshots = [];
+    try {
+      // Instrument the code to capture variable states
+      const logs = [];
+      const sandboxConsole = { log: (...a) => { capturedOutput.push(a.map(String).join(' ')); } };
+
+      // We'll use a simpler approach: run the code and capture side effects
+      const fn = new Function('console', code);
+      fn(sandboxConsole);
+    } catch(e) {
+      // capture error
+    }
+    return snapshots;
+  }
+
+  buildStepsFromReal(lines, snapshots, capturedOutput, fnDefs, initialStack) {
+    const steps = [];
+    let simVars = {};
+    let simStack = [...initialStack];
+    let outIdx = 0;
+    let loopCounts = {};
+    let inFn = null;
+    let fnCallDepth = 0;
+    let conditionalStack = [];
+    let globalOutputIdx = 0;
+
+    // Simulate execution flow through lines
+    const execLines = this.getExecutionOrder(lines, capturedOutput);
+    return execLines;
+  }
+
+  getExecutionOrder(lines, realOutput) {
+    // Smart simulation: parse code and create execution trace
+    const steps = [];
+    const context = { vars: {}, stack: ['global'], output: [], iteration: {} };
+    let i = 0;
+    let maxSteps = 200;
+    let stepCount = 0;
+    let realOutputIdx = 0;
+
+    // Run actual JS execution and capture a snapshot-rich trace
+    const capturedSteps = [];
+    try {
+      const tracerCode = this.instrumentCode(lines.join('\n'));
+      const fn = new Function('__steps__', '__console__', tracerCode);
+      const mockConsole = { log: (...args) => { capturedSteps.push({ type: 'output', value: args.map(String).join(' ') }); } };
+      fn(capturedSteps, mockConsole);
+    } catch(e) {
+      capturedSteps.push({ type: 'error', msg: e.message });
+    }
+
+    return this.convertTracedSteps(capturedSteps, lines);
+  }
+
+  instrumentCode(code) {
+    // Instrument code to capture line execution
+    const lines = code.split('\n');
+    let result = '';
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      const trimmed = line.trim();
+
+      if (!trimmed || trimmed.startsWith('//') || trimmed === '{' || trimmed === '}' || trimmed.startsWith('function')) {
+        result += line + '\n';
+        continue;
+      }
+
+      // Capture before execution
+      const lineNum = i;
+      const escaped = JSON.stringify(trimmed);
+      const type = LearningEngine.detectLineType(trimmed);
+
+      if (trimmed.endsWith('{') || trimmed.endsWith(',') || trimmed.startsWith('function')) {
+        result += line + '\n';
+        continue;
+      }
+
+      result += `__steps__.push({lineNum:${lineNum},line:${escaped},type:'${type}',vars:{}});\n`;
+      result += line + '\n';
+    }
+
+    // Wrap with console replacement
+    result = result.replace(/console\.log/g, '__console__.log');
+    return result;
+  }
+
+  convertTracedSteps(rawSteps, lines) {
+    const steps = [];
+    let vars = {};
+    let stack = ['global'];
+    let fnDepth = 0;
+    let iterCounts = {};
+    let outputLines = [];
+
+    // If no steps captured (error or empty), create basic steps from line analysis
+    if (rawSteps.length === 0) {
+      return this.fallbackSteps(lines);
+    }
+
+    for (let i = 0; i < rawSteps.length; i++) {
+      const raw = rawSteps[i];
+
+      if (raw.type === 'output') {
+        outputLines.push(raw.value);
+        const prevStep = steps[steps.length - 1];
+        if (prevStep) prevStep.output = raw.value;
+        continue;
+      }
+
+      if (raw.type === 'error') {
+        steps.push({
+          lineNum: -1, line: raw.msg, type: 'error',
+          vars: { ...vars }, stack: [...stack], output: null,
+          iteration: null
+        });
+        continue;
+      }
+
+      // Track iterations for loops
+      const lineKey = raw.lineNum;
+      if (raw.type === 'loop') {
+        iterCounts[lineKey] = (iterCounts[lineKey] || 0) + 1;
+      }
+
+      // Update stack for function calls
+      const fnCallMatch = (raw.line || '').match(/^(?:let\s+\w+\s*=\s*)?(\w+)\s*\(/);
+      if (raw.type === 'function_call' && fnCallMatch) {
+        const fn = fnCallMatch[1];
+        if (!['console', 'Math', 'Array', 'Object'].includes(fn)) {
+          stack = [...stack, fn];
+        }
+      }
+
+      // Pop stack on return
+      if (raw.type === 'return' && stack.length > 1) {
+        // will pop after this step
+      }
+
+      steps.push({
+        lineNum: raw.lineNum,
+        line: raw.line,
+        type: raw.type,
+        vars: { ...vars },
+        stack: [...stack],
+        output: null,
+        iteration: iterCounts[lineKey] || null
+      });
+
+      if (raw.type === 'return' && stack.length > 1) {
+        stack = stack.slice(0, -1);
+      }
+    }
+
+    return steps;
+  }
+
+  fallbackSteps(lines) {
+    const steps = [];
+    let stack = ['global'];
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith('//') || trimmed === '{' || trimmed === '}') continue;
+
+      const type = LearningEngine.detectLineType(trimmed);
+      steps.push({
+        lineNum: i, line: trimmed, type,
+        vars: {}, stack: [...stack], output: null, iteration: null
+      });
+    }
+    return steps;
+  }
+
+  simulatePython(code) {
+    const lines = code.split('\n');
+    const steps = [];
+    let stack = ['global'];
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith('#')) continue;
+
+      let type = 'expression';
+      if (/^def\s+/.test(trimmed)) type = 'function_def';
+      else if (/^(if|elif|else)\s*/.test(trimmed)) type = 'condition';
+      else if (/^(for|while)\s+/.test(trimmed)) type = 'loop';
+      else if (/^return\s/.test(trimmed)) type = 'return';
+      else if (/^print\s*\(/.test(trimmed)) type = 'print';
+      else if (/\w+\s*=/.test(trimmed)) type = 'assignment';
+
+      steps.push({ lineNum: i, line: trimmed, type, vars: {}, stack: [...stack], output: null, iteration: null });
+    }
+    return steps;
+  }
+
+  detectIssues(code) {
+    const issues = [];
+    const lines = code.split('\n');
+
+    // Infinite loop detection (basic)
+    const whileTrue = /while\s*\(\s*true\s*\)|while\s*True/.test(code);
+    if (whileTrue) {
+      issues.push({ type: 'warn', msg: '⚠️ Potential infinite loop: while(true) detected' });
+    }
+
+    // Undefined variable use (basic)
+    let declared = new Set();
+    lines.forEach(line => {
+      const decl = line.match(/(?:let|var|const|def)\s+(\w+)/);
+      if (decl) declared.add(decl[1]);
+    });
+
+    return issues;
+  }
+}
+
+// ─────────────────────────────────────────────
+// BRAIN SIMULATOR — Visual Neural Engine
+// ─────────────────────────────────────────────
+class BrainSimulator {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.nodes = [];
+    this.particles = [];
+    this.animFrame = null;
+    this.activeNodes = new Set();
+    this.pulseTime = 0;
+    this.view = 'brain';
+    this.callStackData = [];
+    this.flowNodes = [];
+    this.resize();
+  }
+
+  resize() {
+    const rect = this.canvas.parentElement.getBoundingClientRect();
+    this.canvas.width = rect.width || 400;
+    this.canvas.height = rect.height - 50 || 300;
+    this.W = this.canvas.width;
+    this.H = this.canvas.height;
+  }
+
+  start() {
+    if (this.animFrame) cancelAnimationFrame(this.animFrame);
+    this.loop();
+  }
+
+  loop() {
+    this.pulseTime++;
+    this.draw();
+    this.animFrame = requestAnimationFrame(() => this.loop());
+  }
+
+  draw() {
+    const ctx = this.ctx;
+    const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
+    const bg = isDark ? '#060912' : '#e8eef8';
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, this.W, this.H);
+
+    if (this.view === 'brain') this.drawBrainView(isDark);
+    else if (this.view === 'stack') this.drawStackView(isDark);
+    else if (this.view === 'flow') this.drawFlowView(isDark);
+  }
+
+  drawBrainView(isDark) {
+    const ctx = this.ctx;
+    const neon = isDark ? '#00d4ff' : '#0077aa';
+    const neon2 = isDark ? '#7c3aed' : '#6020cc';
+    const neon3 = isDark ? '#10b981' : '#0a8a5a';
+    const textCol = isDark ? '#7a90b8' : '#3a5080';
+
+    // Draw connections between nodes
+    this.nodes.forEach((node, i) => {
+      this.nodes.forEach((other, j) => {
+        if (i >= j) return;
+        if (Math.abs(i - j) > 3) return;
+        const dist = Math.hypot(node.x - other.x, node.y - other.y);
+        if (dist > 200) return;
+        const alpha = (1 - dist / 200) * 0.15;
+        ctx.beginPath();
+        ctx.moveTo(node.x, node.y);
+        ctx.lineTo(other.x, other.y);
+        ctx.strokeStyle = isDark ? `rgba(0,212,255,${alpha})` : `rgba(0,119,170,${alpha})`;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+      });
+    });
+
+    // Draw particles
+    this.particles = this.particles.filter(p => p.life > 0);
+    this.particles.forEach(p => {
+      p.x += p.vx; p.y += p.vy;
+      p.life -= 1; p.vy -= 0.02;
+      const alpha = p.life / p.maxLife;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r * alpha, 0, Math.PI * 2);
+      ctx.fillStyle = p.color.replace(')', `,${alpha})`).replace('rgb', 'rgba');
+      ctx.fill();
+    });
+
+    // Draw nodes
+    this.nodes.forEach(node => {
+      // Float
+      node.y += Math.sin(this.pulseTime * 0.02 + node.phase) * 0.3;
+
+      const isActive = this.activeNodes.has(node.id);
+      const pulse = isActive ? 1 + 0.15 * Math.sin(this.pulseTime * 0.1) : 1;
+      const r = node.r * pulse;
+
+      // Glow
+      if (isActive) {
+        const grad = ctx.createRadialGradient(node.x, node.y, 0, node.x, node.y, r * 2.5);
+        const col = node.type === 'function' ? neon2 : node.type === 'loop' ? neon3 : neon;
+        grad.addColorStop(0, col + '40');
+        grad.addColorStop(1, 'transparent');
+        ctx.beginPath(); ctx.arc(node.x, node.y, r * 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = grad; ctx.fill();
+      }
+
+      // Node circle
+      const col = node.type === 'function' ? neon2 : node.type === 'loop' ? neon3 : node.type === 'condition' ? '#f59e0b' : neon;
+      const bgCol = isDark ? '#0f1528' : '#f0f4fc';
+      ctx.beginPath(); ctx.arc(node.x, node.y, r, 0, Math.PI * 2);
+      ctx.fillStyle = bgCol; ctx.fill();
+      ctx.strokeStyle = isActive ? col : (isDark ? '#1e2d50' : '#b8cae0');
+      ctx.lineWidth = isActive ? 2 : 1;
+      ctx.stroke();
+
+      // Icon
+      ctx.font = `${r * 0.9}px serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(node.icon, node.x, node.y);
+
+      // Label
+      ctx.font = `${Math.max(9, r * 0.55)}px JetBrains Mono, monospace`;
+      ctx.fillStyle = isActive ? col : textCol;
+      ctx.fillText(node.label.substring(0, 8), node.x, node.y + r + 12);
+    });
+
+    // Empty state
+    if (this.nodes.length === 0) {
+      ctx.font = '14px Rajdhani, sans-serif';
+      ctx.fillStyle = isDark ? '#2a3a5a' : '#8a9ab8';
+      ctx.textAlign = 'center';
+      ctx.fillText('Run code to see brain activity...', this.W / 2, this.H / 2);
+    }
+  }
+
+  drawStackView(isDark) {
+    const ctx = this.ctx;
+    const neon = isDark ? '#00d4ff' : '#0077aa';
+    const neon2 = isDark ? '#7c3aed' : '#6020cc';
+    const textCol = isDark ? '#c8d8f0' : '#1a2540';
+    const borderCol = isDark ? '#1e2d50' : '#b8cae0';
+
+    if (this.callStackData.length === 0) {
+      ctx.font = '14px Rajdhani, sans-serif';
+      ctx.fillStyle = isDark ? '#2a3a5a' : '#8a9ab8';
+      ctx.textAlign = 'center';
+      ctx.fillText('Call stack empty', this.W / 2, this.H / 2);
+      return;
+    }
+
+    const frameH = 50, gap = 8;
+    const startY = this.H - 20;
+    const frameW = Math.min(this.W - 40, 300);
+    const startX = (this.W - frameW) / 2;
+
+    // Draw CPU at bottom
+    ctx.fillStyle = isDark ? '#0d1220' : '#d0daee';
+    ctx.strokeStyle = borderCol;
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.roundRect(startX, startY - 30, frameW, 25, 4); ctx.fill(); ctx.stroke();
+    ctx.font = '10px Orbitron, sans-serif'; ctx.fillStyle = neon;
+    ctx.textAlign = 'center'; ctx.fillText('CPU', this.W / 2, startY - 12);
+
+    this.callStackData.slice().reverse().forEach((frame, i) => {
+      const y = startY - 30 - (i + 1) * (frameH + gap);
+      const isTop = i === 0;
+      const col = isTop ? neon : neon2;
+
+      // Pulse for top
+      const pScale = isTop ? 1 + 0.03 * Math.sin(this.pulseTime * 0.08) : 1;
+      const pX = startX - (frameW * (pScale - 1)) / 2;
+      const pW = frameW * pScale;
+
+      // Shadow glow
+      if (isTop) {
+        ctx.shadowColor = col; ctx.shadowBlur = 10;
+      }
+
+      ctx.fillStyle = isDark ? '#141a2e' : '#e4ecf8';
+      ctx.strokeStyle = col;
+      ctx.lineWidth = isTop ? 2 : 1;
+      ctx.beginPath(); ctx.roundRect(pX, y, pW, frameH, 6); ctx.fill(); ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // Connector line to next frame
+      if (i < this.callStackData.length - 1) {
+        ctx.beginPath(); ctx.moveTo(this.W / 2, y + frameH);
+        ctx.lineTo(this.W / 2, y + frameH + gap);
+        ctx.strokeStyle = isDark ? '#1e2d50' : '#b8cae0';
+        ctx.lineWidth = 1; ctx.setLineDash([3,3]); ctx.stroke(); ctx.setLineDash([]);
+      }
+
+      ctx.font = `bold 12px Orbitron, sans-serif`; ctx.fillStyle = col;
+      ctx.textAlign = 'center'; ctx.fillText(frame, this.W / 2, y + 18);
+      ctx.font = '10px JetBrains Mono, sans-serif'; ctx.fillStyle = isDark ? '#3a4a6a' : '#8a9ab8';
+      ctx.fillText(isTop ? '← executing' : 'waiting...', this.W / 2, y + 34);
+    });
+  }
+
+  drawFlowView(isDark) {
+    const ctx = this.ctx;
+    const textCol = isDark ? '#c8d8f0' : '#1a2540';
+    const borderCol = isDark ? '#1e2d50' : '#b8cae0';
+
+    if (this.flowNodes.length === 0) {
+      ctx.font = '14px Rajdhani, sans-serif';
+      ctx.fillStyle = isDark ? '#2a3a5a' : '#8a9ab8';
+      ctx.textAlign = 'center';
+      ctx.fillText('Run code to see flow diagram...', this.W / 2, this.H / 2);
+      return;
+    }
+
+    const nodeW = Math.min(this.W * 0.5, 160), nodeH = 32, gap = 20;
+    const startX = (this.W - nodeW) / 2;
+    const startY = 20;
+    const maxVisible = Math.floor((this.H - startY) / (nodeH + gap));
+    const visible = this.flowNodes.slice(-maxVisible);
+
+    visible.forEach((fn, i) => {
+      const y = startY + i * (nodeH + gap);
+      const isLast = i === visible.length - 1;
+
+      const typeColors = {
+        loop: isDark ? '#10b981' : '#0a8a5a',
+        condition: '#f59e0b',
+        function_call: isDark ? '#7c3aed' : '#6020cc',
+        return: isDark ? '#ef4444' : '#cc2222',
+        print: isDark ? '#00d4ff' : '#0077aa',
+        assignment: isDark ? '#00d4ff' : '#0077aa',
+      };
+      const col = typeColors[fn.type] || (isDark ? '#7a90b8' : '#3a5080');
+
+      ctx.fillStyle = isDark ? '#0f1528' : '#f0f4fc';
+      ctx.strokeStyle = isLast ? col : borderCol;
+      ctx.lineWidth = isLast ? 2 : 1;
+
+      // Shape by type
+      if (fn.type === 'condition') {
+        // Diamond
+        const cx = this.W / 2, cy = y + nodeH / 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - 18); ctx.lineTo(cx + nodeW / 2, cy);
+        ctx.lineTo(cx, cy + 18); ctx.lineTo(cx - nodeW / 2, cy);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.roundRect(startX, y, nodeW, nodeH, 4); ctx.fill(); ctx.stroke();
+      }
+
+      // Arrow
+      if (i < visible.length - 1) {
+        ctx.beginPath();
+        ctx.moveTo(this.W / 2, y + nodeH);
+        ctx.lineTo(this.W / 2, y + nodeH + gap);
+        ctx.strokeStyle = borderCol; ctx.lineWidth = 1;
+        ctx.stroke();
+        // Arrowhead
+        ctx.beginPath();
+        ctx.moveTo(this.W / 2 - 4, y + nodeH + gap - 6);
+        ctx.lineTo(this.W / 2, y + nodeH + gap);
+        ctx.lineTo(this.W / 2 + 4, y + nodeH + gap - 6);
+        ctx.stroke();
+      }
+
+      // Text
+      ctx.font = '10px JetBrains Mono, monospace';
+      ctx.fillStyle = isLast ? col : textCol;
+      ctx.textAlign = 'center';
+      const label = fn.line.substring(0, 22) + (fn.line.length > 22 ? '…' : '');
+      ctx.fillText(label, this.W / 2, y + nodeH / 2 + 3);
+    });
+  }
+
+  addNode(id, label, type, icon) {
+    // Remove old node with same id
+    this.nodes = this.nodes.filter(n => n.id !== id);
+
+    // Place new node randomly but avoid edges
+    const margin = 60;
+    const x = margin + Math.random() * (this.W - margin * 2);
+    const y = margin + Math.random() * (this.H - margin * 2);
+    const r = type === 'function' ? 28 : type === 'loop' ? 24 : 20;
+
+    this.nodes.push({ id, label, type, icon, x, y, r, phase: Math.random() * Math.PI * 2 });
+
+    // Limit nodes
+    if (this.nodes.length > 12) this.nodes.shift();
+  }
+
+  activateNode(id) {
+    this.activeNodes.clear();
+    this.activeNodes.add(id);
+    this.emitParticles(id);
+    setTimeout(() => this.activeNodes.delete(id), 1500);
+  }
+
+  emitParticles(nodeId) {
+    const node = this.nodes.find(n => n.id === nodeId);
+    if (!node) return;
+    const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
+    for (let i = 0; i < 8; i++) {
+      const angle = (i / 8) * Math.PI * 2;
+      this.particles.push({
+        x: node.x, y: node.y,
+        vx: Math.cos(angle) * (1 + Math.random()),
+        vy: Math.sin(angle) * (1 + Math.random()),
+        r: 3 + Math.random() * 2,
+        life: 40, maxLife: 40,
+        color: isDark ? 'rgb(0,212,255)' : 'rgb(0,119,170)'
+      });
+    }
+  }
+
+  updateCallStack(stack) {
+    this.callStackData = [...stack];
+  }
+
+  updateFlowNodes(steps, currentIdx) {
+    this.flowNodes = steps.slice(0, currentIdx + 1).filter(s => s.line);
+  }
+
+  setView(v) {
+    this.view = v;
+  }
+}
+
+// ─────────────────────────────────────────────
+// SOUND ENGINE
+// ─────────────────────────────────────────────
+class SoundEngine {
+  constructor() {
+    this.ctx = null;
+    this.enabled = true;
+  }
+
+  init() {
+    try {
+      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    } catch(e) {}
+  }
+
+  play(type) {
+    if (!this.enabled || !this.ctx) return;
+    try {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.connect(gain); gain.connect(this.ctx.destination);
+
+      const configs = {
+        step: { freq: 440, type: 'sine', duration: 0.08, vol: 0.05 },
+        assign: { freq: 523, type: 'sine', duration: 0.1, vol: 0.06 },
+        loop: { freq: 329, type: 'triangle', duration: 0.12, vol: 0.05 },
+        condition: { freq: 587, type: 'square', duration: 0.06, vol: 0.03 },
+        call: { freq: 659, type: 'sine', duration: 0.15, vol: 0.06 },
+        return: { freq: 392, type: 'sine', duration: 0.12, vol: 0.05 },
+        output: { freq: 784, type: 'sine', duration: 0.1, vol: 0.07 },
+        error: { freq: 220, type: 'sawtooth', duration: 0.2, vol: 0.08 },
+        success: { freq: 1046, type: 'sine', duration: 0.2, vol: 0.06 },
+      };
+
+      const cfg = configs[type] || configs.step;
+      osc.frequency.value = cfg.freq;
+      osc.type = cfg.type;
+      gain.gain.setValueAtTime(cfg.vol, this.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + cfg.duration);
+      osc.start(this.ctx.currentTime);
+      osc.stop(this.ctx.currentTime + cfg.duration);
+    } catch(e) {}
+  }
+}
+
+// ─────────────────────────────────────────────
+// UI CONTROLLER — Main App Controller
+// ─────────────────────────────────────────────
+class UIController {
+  constructor() {
+    this.engine = new ExecutionEngine();
+    this.sound = new SoundEngine();
+    this.brain = null;
+    this.steps = [];
+    this.stepIdx = -1;
+    this.prevVars = {};
+    this.curVars = {};
+    this.callStack = ['global'];
+    this.playing = false;
+    this.playTimer = null;
+    this.difficulty = 'beginner';
+    this.traceLog = [];
+    this.quizMode = false;
+    this.awaitQuiz = false;
+    this.lineHighlight = null;
+    this.lang = 'javascript';
+  }
+
+  init() {
+    this.brain = new BrainSimulator(document.getElementById('brain-canvas'));
+    this.brain.start();
+
+    // Splash
+    this.runSplash();
+
+    // Bind events
+    this.bindEvents();
+
+    // Load default example
+    setTimeout(() => {
+      this.loadExample('loop');
+    }, 100);
+  }
+
+  runSplash() {
+    const splash = document.getElementById('splash');
+    const fill = document.getElementById('loader-fill');
+    const loaderText = document.getElementById('loader-text');
+    const app = document.getElementById('app');
+
+    const messages = [
+      'Initializing Neural Engine...',
+      'Loading Brain Simulator...',
+      'Wiring Learning Engine...',
+      'Calibrating Visual Cortex...',
+      'Ready to Think! 🧠',
+    ];
+
+    // Splash canvas particles
+    const canvas = document.getElementById('splash-canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const particles = Array.from({ length: 60 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      vx: (Math.random() - 0.5) * 0.5,
+      vy: (Math.random() - 0.5) * 0.5,
+      r: Math.random() * 2 + 0.5,
+      alpha: Math.random() * 0.5 + 0.1,
+    }));
+
+    let frame = 0;
+    const animate = () => {
+      ctx.fillStyle = 'rgba(3,5,8,0.15)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => {
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+        if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(0,212,255,${p.alpha})`; ctx.fill();
+      });
+      // Draw connections
+      particles.forEach((a, i) => {
+        particles.slice(i+1).forEach(b => {
+          const d = Math.hypot(a.x-b.x, a.y-b.y);
+          if (d < 120) {
+            ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y);
+            ctx.strokeStyle = `rgba(0,212,255,${0.08*(1-d/120)})`; ctx.lineWidth=0.5; ctx.stroke();
+          }
+        });
+      });
+      frame++;
+      if (frame < 300) requestAnimationFrame(animate);
+    };
+    animate();
+
+    let progress = 0;
+    let msgIdx = 0;
+    const interval = setInterval(() => {
+      progress += 2 + Math.random() * 5;
+      if (progress > 100) progress = 100;
+      fill.style.width = progress + '%';
+
+      if (progress > msgIdx * 25 && msgIdx < messages.length) {
+        loaderText.textContent = messages[msgIdx];
+        msgIdx++;
+      }
+
+      if (progress >= 100) {
+        clearInterval(interval);
+        setTimeout(() => {
+          splash.style.opacity = '0';
+          splash.style.transition = 'opacity 0.6s ease';
+          setTimeout(() => {
+            splash.style.display = 'none';
+            app.classList.remove('hidden');
+            this.brain.resize();
+            this.sound.init();
+            this.updateLineNumbers();
+          }, 600);
+        }, 400);
+      }
+    }, 50);
+  }
+
+  bindEvents() {
+    // Examples
+    document.querySelectorAll('.example-btn').forEach(btn => {
+      btn.addEventListener('click', () => this.loadExample(btn.dataset.example));
+    });
+
+    // Difficulty
+    document.querySelectorAll('.diff-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        this.difficulty = btn.dataset.level;
+        const tipRow = document.getElementById('tip-row');
+        if (tipRow) tipRow.classList.toggle('hidden', this.difficulty !== 'beginner');
+      });
+    });
+
+    // Playback
+    document.getElementById('btn-play').addEventListener('click', () => this.togglePlay());
+    document.getElementById('btn-step').addEventListener('click', () => this.stepForward());
+    document.getElementById('btn-step-back').addEventListener('click', () => this.stepBack());
+    document.getElementById('btn-reset').addEventListener('click', () => this.reset());
+    document.getElementById('btn-run-full').addEventListener('click', () => this.runFull());
+
+    // Speed
+    const speedSlider = document.getElementById('speed-slider');
+    speedSlider.addEventListener('input', () => {
+      document.getElementById('speed-label').textContent = speedSlider.value + 'x';
+      if (this.playing) { this.stopPlay(); this.startPlay(); }
+    });
+
+    // Code editor
+    const editor = document.getElementById('code-editor');
+    editor.addEventListener('input', () => this.updateLineNumbers());
+    editor.addEventListener('scroll', () => this.syncLineNumbers());
+    editor.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab') { e.preventDefault(); const s=editor.selectionStart,en=editor.selectionEnd; editor.value=editor.value.substring(0,s)+'  '+editor.value.substring(en); editor.selectionStart=editor.selectionEnd=s+2; this.updateLineNumbers(); }
+    });
+
+    // Theme
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      const html = document.documentElement;
+      html.setAttribute('data-theme', html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+
+    // Sound
+    document.getElementById('sound-toggle').addEventListener('click', () => {
+      this.sound.enabled = !this.sound.enabled;
+      const btn = document.getElementById('sound-toggle');
+      btn.textContent = this.sound.enabled ? '♪' : '♩';
+      btn.style.opacity = this.sound.enabled ? '1' : '0.4';
+    });
+
+    // Brain view tabs
+    document.querySelectorAll('.view-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        this.brain.setView(btn.dataset.view);
+      });
+    });
+
+    // Trace tabs
+    document.querySelectorAll('.trace-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.trace-tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        this.quizMode = btn.dataset.tab === 'quiz';
+        if (this.quizMode) this.showQuizPanel(); else this.hideQuizPanel();
+      });
+    });
+
+    // Language
+    document.getElementById('lang-select').addEventListener('change', (e) => {
+      this.lang = e.target.value;
+      this.reset();
+    });
+
+    // Clear output
+    document.getElementById('clear-output').addEventListener('click', () => {
+      document.getElementById('output-log').innerHTML = '<p class="idle-msg">No output yet</p>';
+    });
+
+    // Window resize
+    window.addEventListener('resize', () => this.brain.resize());
+  }
+
+  loadExample(name) {
+    const code = EXAMPLES[name];
+    if (!code) return;
+    const editor = document.getElementById('code-editor');
+    editor.value = code;
+    this.updateLineNumbers();
+    this.reset();
+    this.sound.play('step');
+  }
+
+  updateLineNumbers() {
+    const editor = document.getElementById('code-editor');
+    const lines = editor.value.split('\n');
+    const nums = document.getElementById('line-numbers');
+    nums.innerHTML = lines.map((_, i) => `<span>${i + 1}</span>`).join('');
+  }
+
+  syncLineNumbers() {
+    const editor = document.getElementById('code-editor');
+    const nums = document.getElementById('line-numbers');
+    nums.scrollTop = editor.scrollTop;
+  }
+
+  reset() {
+    this.stopPlay();
+    this.stepIdx = -1;
+    this.steps = [];
+    this.prevVars = {};
+    this.curVars = {};
+    this.callStack = ['global'];
+    this.traceLog = [];
+    this.brain.nodes = [];
+    this.brain.particles = [];
+    this.brain.callStackData = ['global'];
+    this.brain.flowNodes = [];
+    this.brain.activeNodes.clear();
+
+    // Reset UI
+    document.getElementById('btn-play').textContent = '▶';
+    document.getElementById('btn-play').classList.remove('playing');
+    document.getElementById('story-text').innerHTML = '<p class="idle-msg">Load code and press ▶ Play<br>to watch the story unfold...</p>';
+    document.getElementById('ex-what').textContent = '—';
+    document.getElementById('ex-why').textContent = '—';
+    document.getElementById('ex-change').textContent = '—';
+    document.getElementById('ex-analogy').textContent = '—';
+    document.getElementById('ex-tip').textContent = '—';
+    document.getElementById('vars-grid').innerHTML = '<p class="idle-msg">No variables yet</p>';
+    document.getElementById('stack-display').innerHTML = '<p class="idle-msg">Empty</p>';
+    document.getElementById('trace-body').innerHTML = '';
+    document.getElementById('hud-step').textContent = '0';
+    document.getElementById('hud-line').textContent = '—';
+    document.getElementById('hud-type').textContent = '—';
+
+    this.clearLineHighlight();
+    this.hideQuizPanel();
+
+    // Debug card
+    const dc = document.getElementById('debug-card');
+    dc.classList.add('hidden');
+  }
+
+  parseCode() {
+    const code = document.getElementById('code-editor').value.trim();
+    if (!code) return false;
+
+    this.steps = this.engine.parse(code, this.lang);
+
+    // Run debug
+    const issues = this.engine.detectIssues(code);
+    if (issues.length) {
+      const dc = document.getElementById('debug-card');
+      const dcContent = document.getElementById('debug-content');
+      dc.classList.remove('hidden');
+      dcContent.innerHTML = issues.map(iss =>
+        `<div class="debug-item ${iss.type}">${iss.msg}</div>`
+      ).join('');
+    }
+
+    return this.steps.length > 0;
+  }
+
+  togglePlay() {
+    if (this.playing) {
+      this.stopPlay();
+    } else {
+      if (this.stepIdx === -1 || this.stepIdx >= this.steps.length - 1) {
+        if (!this.parseCode()) return;
+        this.stepIdx = -1;
+      }
+      this.startPlay();
+    }
+  }
+
+  startPlay() {
+    this.playing = true;
+    const btn = document.getElementById('btn-play');
+    btn.textContent = '⏸';
+    btn.classList.add('playing');
+
+    const speed = parseInt(document.getElementById('speed-slider').value);
+    const delay = Math.max(100, 1200 - speed * 100);
+
+    this.playTimer = setInterval(() => {
+      if (this.stepIdx >= this.steps.length - 1) {
+        this.stopPlay();
+        this.sound.play('success');
+        return;
+      }
+
+      if (this.quizMode && this.awaitQuiz) return;
+      this.stepForward();
+
+      if (this.quizMode && Math.random() < 0.35) {
+        this.stopPlay();
+        this.showQuiz();
+      }
+    }, delay);
+  }
+
+  stopPlay() {
+    this.playing = false;
+    clearInterval(this.playTimer);
+    const btn = document.getElementById('btn-play');
+    btn.textContent = '▶';
+    btn.classList.remove('playing');
+  }
+
+  stepForward() {
+    if (this.stepIdx === -1 && this.steps.length === 0) {
+      if (!this.parseCode()) return;
+    }
+    if (this.stepIdx >= this.steps.length - 1) return;
+    this.stepIdx++;
+    this.applyStep(this.stepIdx);
+  }
+
+  stepBack() {
+    if (this.stepIdx <= 0) { this.stepIdx = -1; return; }
+    this.stepIdx--;
+    // Re-apply all steps up to current
+    this.prevVars = {};
+    this.curVars = {};
+    this.callStack = ['global'];
+    for (let i = 0; i <= this.stepIdx; i++) {
+      this.applyStep(i, true);
+    }
+  }
+
+  runFull() {
+    if (!this.parseCode()) return;
+    this.stepIdx = -1;
+    while (this.stepIdx < this.steps.length - 1) {
+      this.stepIdx++;
+      this.applyStep(this.stepIdx, true);
+    }
+    // Final visual update
+    this.applyStep(this.stepIdx);
+    this.sound.play('success');
+  }
+
+  applyStep(idx, silent = false) {
+    const step = this.steps[idx];
+    if (!step) return;
+
+    // Simulate variable state (simplified since we don't have real var tracking per step)
+    this.prevVars = { ...this.curVars };
+
+    // Update call stack from step data
+    if (step.stack) this.callStack = [...step.stack];
+
+    // Generate explanation
+    const explanation = LearningEngine.generateExplanation(
+      step, this.prevVars, this.curVars, this.difficulty
+    );
+
+    // Output
+    if (step.output && !silent) {
+      this.addOutput(step.output);
+    }
+
+    if (!silent) {
+      // Update UI
+      this.highlightLine(step.lineNum);
+      this.updateExplanation(explanation);
+      this.updateStory(step, explanation);
+      this.updateVariables(explanation);
+      this.updateCallStack();
+      this.updateHUD(idx, step);
+      this.updateBrain(step, explanation);
+      this.addTrace(idx, step);
+
+      // Sound
+      const soundMap = {
+        assignment: 'assign', loop: 'loop', condition: 'condition',
+        function_call: 'call', return: 'return', print: 'output', error: 'error'
+      };
+      this.sound.play(soundMap[step.type] || 'step');
+    }
+  }
+
+  highlightLine(lineNum) {
+    if (lineNum < 0) return;
+    this.currentHighlightLine = lineNum;
+
+    // Update line number highlight
+    const nums = document.getElementById('line-numbers');
+    nums.querySelectorAll('span').forEach((s, i) => {
+      s.classList.toggle('highlighted', i === lineNum);
+    });
+
+    // Create/update highlight overlay
+    const editor = document.getElementById('code-editor');
+    const lineH = parseFloat(getComputedStyle(editor).lineHeight) || 21;
+
+    if (!this.lineHighlight) {
+      this.lineHighlight = document.createElement('div');
+      this.lineHighlight.className = 'line-highlight-overlay';
+      editor.parentElement.appendChild(this.lineHighlight);
+    }
+    this.lineHighlight.style.top = (lineNum * lineH + parseFloat(getComputedStyle(editor).paddingTop)) + 'px';
+    this.lineHighlight.style.height = lineH + 'px';
+
+    // Scroll into view
+    const scrollPos = lineNum * lineH - editor.clientHeight / 2;
+    editor.scrollTop = Math.max(0, scrollPos);
+  }
+
+  clearLineHighlight() {
+    const nums = document.getElementById('line-numbers');
+    nums.querySelectorAll('span').forEach(s => s.classList.remove('highlighted'));
+    if (this.lineHighlight) {
+      this.lineHighlight.remove();
+      this.lineHighlight = null;
+    }
+  }
+
+  updateExplanation(exp) {
+    const setVal = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) {
+        const changed = el.textContent !== val;
+        el.textContent = val || '—';
+        if (changed && val) el.classList.add('changed');
+        setTimeout(() => el.classList.remove('changed'), 500);
+      }
+    };
+
+    setVal('ex-what', exp.what);
+    setVal('ex-why', exp.why);
+    setVal('ex-change', exp.change);
+    setVal('ex-analogy', exp.realLife);
+    setVal('ex-tip', exp.tip);
+    setVal('ex-warn', exp.warning);
+
+    const tipRow = document.getElementById('tip-row');
+    if (tipRow) tipRow.classList.toggle('hidden', !exp.tip || this.difficulty !== 'beginner');
+    const warnRow = document.getElementById('warn-row');
+    if (warnRow) warnRow.classList.toggle('hidden', !exp.warning);
+  }
+
+  updateStory(step, exp) {
+    const storyEl = document.getElementById('story-text');
+    const msg = LearningEngine.generateStory(step, step.iteration);
+    const p = document.createElement('p');
+    p.className = 'story-new';
+    p.textContent = msg;
+    storyEl.innerHTML = '';
+    storyEl.appendChild(p);
+  }
+
+  updateVariables(exp) {
+    if (!exp.changed.length && !exp.added.length) return;
+
+    const grid = document.getElementById('vars-grid');
+    if (grid.querySelector('.idle-msg')) grid.innerHTML = '';
+
+    // Update or add variable cards
+    [...exp.added, ...exp.changed].forEach(v => {
+      const existing = grid.querySelector(`[data-var="${v.name}"]`);
+      const val = v.val !== undefined ? v.val : v.to;
+      const type = Array.isArray(val) ? 'array' : typeof val;
+      const dispVal = Array.isArray(val) ? `[${val.slice(0,4).join(', ')}${val.length>4?'…':''}]` : String(val);
+
+      if (existing) {
+        existing.querySelector('.var-value').textContent = dispVal;
+        existing.classList.remove('new-var', 'changed-var');
+        void existing.offsetWidth;
+        existing.classList.add('changed-var');
+        this.curVars[v.name] = val;
+      } else {
+        const card = document.createElement('div');
+        card.className = 'var-card new-var';
+        card.dataset.var = v.name;
+        card.innerHTML = `
+          <div class="var-name">${v.name}</div>
+          <div class="var-value">${dispVal}</div>
+          <div class="var-type">${type}</div>`;
+        grid.appendChild(card);
+        this.curVars[v.name] = val;
+      }
+    });
+  }
+
+  updateCallStack() {
+    const display = document.getElementById('stack-display');
+    display.innerHTML = '';
+
+    this.brain.updateCallStack(this.callStack);
+
+    if (this.callStack.length === 0 || (this.callStack.length === 1 && this.callStack[0] === 'global')) {
+      display.innerHTML = '<p class="idle-msg">Global scope</p>';
+      return;
+    }
+
+    [...this.callStack].reverse().forEach((frame, i) => {
+      const div = document.createElement('div');
+      div.className = `stack-frame${i === 0 ? ' top' : ''}`;
+      div.innerHTML = `<span class="fn-name">${frame}</span><span class="fn-line">${i === 0 ? '← current' : 'waiting'}</span>`;
+      display.appendChild(div);
+    });
+  }
+
+  addOutput(text) {
+    const log = document.getElementById('output-log');
+    if (log.querySelector('.idle-msg')) log.innerHTML = '';
+    const span = document.createElement('span');
+    span.className = 'output-line';
+    span.textContent = '> ' + text;
+    log.appendChild(span);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  updateHUD(idx, step) {
+    document.getElementById('hud-step').textContent = idx + 1;
+    document.getElementById('hud-line').textContent = (step.lineNum + 1) || '—';
+    document.getElementById('hud-type').textContent = step.type || '—';
+  }
+
+  updateBrain(step, exp) {
+    const typeIconMap = {
+      assignment: '📦', loop: '🔄', condition: '🔀', function_call: '📞',
+      return: '↩️', print: '🖨️', function_def: '📋', expression: '⚙️', error: '💥'
+    };
+
+    const id = `${step.type}_${step.lineNum}`;
+    const label = (step.line || '').substring(0, 10);
+    const icon = typeIconMap[step.type] || '⚙️';
+
+    this.brain.addNode(id, label, step.type, icon);
+    this.brain.activateNode(id);
+    this.brain.updateFlowNodes(this.steps, this.stepIdx);
+  }
+
+  addTrace(idx, step) {
+    const body = document.getElementById('trace-body');
+
+    // Remove active from all
+    body.querySelectorAll('.trace-step').forEach(s => s.classList.remove('active'));
+
+    const div = document.createElement('div');
+    div.className = 'trace-step active';
+    div.innerHTML = `
+      <span class="ts-num">Step ${idx + 1}</span>
+      <span class="ts-type">${step.type}</span>
+      <span class="ts-line">${(step.line || '').substring(0, 20)}</span>`;
+    div.addEventListener('click', () => this.jumpToStep(idx));
+    body.appendChild(div);
+    body.scrollLeft = body.scrollWidth;
+
+    // Limit trace size
+    if (body.children.length > 50) body.removeChild(body.firstChild);
+  }
+
+  jumpToStep(idx) {
+    this.stopPlay();
+    this.stepIdx = -1;
+    this.curVars = {};
+    this.prevVars = {};
+    this.callStack = ['global'];
+
+    if (this.steps.length === 0) this.parseCode();
+
+    for (let i = 0; i <= idx; i++) {
+      this.stepIdx = i;
+      this.applyStep(i, i < idx);
+    }
+    if (idx > 0) this.applyStep(idx, false);
+
+    // Update trace active
+    const body = document.getElementById('trace-body');
+    body.querySelectorAll('.trace-step').forEach((s, i) => {
+      s.classList.toggle('active', i === idx);
+    });
+  }
+
+  showQuiz() {
+    if (this.stepIdx >= this.steps.length - 1) return;
+    const nextStep = this.steps[this.stepIdx + 1];
+    if (!nextStep) return;
+
+    this.awaitQuiz = true;
+    const panel = document.getElementById('predict-panel');
+    panel.classList.remove('hidden');
+
+    const q = document.getElementById('predict-question');
+    q.textContent = `What will happen next on line ${nextStep.lineNum + 1}?`;
+
+    const opts = document.getElementById('predict-options');
+    opts.innerHTML = '';
+
+    const types = ['assignment', 'loop', 'condition', 'function_call', 'return', 'print'];
+    const correct = nextStep.type;
+    const wrong = types.filter(t => t !== correct).sort(() => Math.random() - 0.5).slice(0, 2);
+    const choices = [correct, ...wrong].sort(() => Math.random() - 0.5);
+
+    choices.forEach(c => {
+      const btn = document.createElement('button');
+      btn.className = 'predict-opt';
+      btn.textContent = c.replace('_', ' ');
+      btn.addEventListener('click', () => this.answerQuiz(c, correct, btn));
+      opts.appendChild(btn);
+    });
+
+    document.getElementById('predict-feedback').classList.add('hidden');
+  }
+
+  answerQuiz(chosen, correct, btn) {
+    const fb = document.getElementById('predict-feedback');
+    fb.classList.remove('hidden');
+
+    document.querySelectorAll('.predict-opt').forEach(b => {
+      b.disabled = true;
+      if (b.textContent === correct.replace('_', ' ')) b.classList.add('correct');
+    });
+
+    if (chosen === correct) {
+      btn.classList.add('correct');
+      fb.textContent = '✅ Correct! Great prediction!';
+      fb.className = 'predict-feedback correct';
+      this.sound.play('success');
+    } else {
+      btn.classList.add('wrong');
+      fb.textContent = `❌ Not quite! It was "${correct.replace('_', ' ')}"`;
+      fb.className = 'predict-feedback wrong';
+      this.sound.play('error');
+    }
+
+    this.awaitQuiz = false;
+    setTimeout(() => {
+      this.hideQuizPanel();
+      if (!this.playing) this.startPlay();
+    }, 2000);
+  }
+
+  showQuizPanel() {
+    // Trigger quiz on next step
+  }
+
+  hideQuizPanel() {
+    const panel = document.getElementById('predict-panel');
+    panel.classList.add('hidden');
+    this.awaitQuiz = false;
+  }
+}
+
+// ─────────────────────────────────────────────
+// BOOT
+// ─────────────────────────────────────────────
+const app = new UIController();
+document.addEventListener('DOMContentLoaded', () => app.init());
+
+</script>
+</body>
+</html>
